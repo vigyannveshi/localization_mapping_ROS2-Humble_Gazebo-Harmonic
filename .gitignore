@@ -1,0 +1,28 @@
+# =========================
+# ROS 2 workspace ignores
+# =========================
+
+# Colcon build artifacts
+build/
+install/
+log/
+
+# controller package
+bumperbot_ws/src/bumperbot_controller/
+
+# Ignore temporary files from colcon
+*.log
+*.pyc
+*.pyo
+*.swp
+*.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# =========================
+# VSCode
+# =========================
+.vscode/
+

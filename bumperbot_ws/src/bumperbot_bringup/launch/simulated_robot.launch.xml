@@ -1,0 +1,70 @@
+<launch>
+  <!-- including the teleop keyboard launch file -->
+  <include file="$(find-pkg-share bumperbot_bringup)/launch/keyboard_teleop.launch.py"/>
+
+  <!-- URDF path -->
+  <let name="urdf_path"
+    value="$(find-pkg-share bumperbot_description)/urdf/bumperbot.urdf.xacro" />
+
+  <!-- ros-gz-bridge -->
+  <let name="gazebo_config_path"
+    value="$(find-pkg-share bumperbot_bringup)/config/gazebo_bridge.yaml" />
+
+  <!-- world-path -->
+  <!-- <let name="world_name" value="empty" /> -->
+  <let name="world_name" value="small_house" />
+  <!-- <let name="world_name" value="small_warehouse" /> -->
+
+  <let name="world_path"
+    value="$(find-pkg-share bumperbot_bringup)/worlds/$(var world_name).world" />
+  <!-- <let name="world_path"
+    value="$(find-pkg-share bumperbot_bringup)/worlds/$(var world_name).sdf" /> -->
+
+
+  <!-- GZ_SIM_RESOURCE_PATH -->
+  <set_env name="GZ_SIM_RESOURCE_PATH"
+    value="$(find-pkg-share bumperbot_description)/..:$(find-pkg-share bumperbot_bringup)/models" />
+
+  <!-- Models Path -->
+
+
+  <!-- robot_state_publisher -->
+  <node pkg="robot_state_publisher"
+    exec="robot_state_publisher"
+    output="screen">
+    <param name="robot_description"
+      value="$(command 'xacro $(var urdf_path)')" />
+    <param name="use_sim_time" value="true" />
+  </node>
+
+  <!-- Gazebo Harmonic -->
+  <!-- <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="empty.sdf -r" />
+  </include> -->
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="$(var world_path) -r" />
+  </include>
+
+  <!-- Spawn robot -->
+  <node pkg="ros_gz_sim"
+    exec="create"
+    args="-topic robot_description -name bumperbot" />
+
+  <!-- Keyboard Teleop -->
+  <!-- <node pkg="teleop_twist_keyboard"
+        exec="teleop_twist_keyboard"
+        name="keyboard_teleop"
+        output="screen"
+        launch-prefix="xterm -e">
+    <remap from="/cmd_vel" to="/cmd_vel"/>
+  </node> -->
+
+
+  <!-- Bridge -->
+  <node pkg="ros_gz_bridge"
+    exec="parameter_bridge"
+    output="screen">
+    <param name="config_file" value="$(var gazebo_config_path)" />
+  </node>
+
+</launch>
